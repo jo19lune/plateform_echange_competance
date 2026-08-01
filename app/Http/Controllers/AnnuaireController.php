@@ -13,12 +13,16 @@ class AnnuaireController extends Controller
     {
         $categories = Categorie::orderBy('nom')->get();
 
+        $niveau = in_array($requete->input('niveau'), Competence::NIVEAUX, true) ? $requete->input('niveau') : null;
+        $type = in_array($requete->input('type'), Competence::TYPES, true) ? $requete->input('type') : null;
+        $categorieId = $requete->integer('categorie_id') ?: null;
+
         $competences = Competence::publiques()
-            ->with(['utilisateur', 'categorie'])
+            ->with(['utilisateur.avisRecus', 'categorie'])
             ->recherche($requete->input('q'))
-            ->parCategorie($requete->integer('categorie_id') ?: null)
-            ->parNiveau($requete->input('niveau'))
-            ->parType($requete->input('type'))
+            ->parCategorie($categorieId)
+            ->parNiveau($niveau)
+            ->parType($type)
             ->parLocalisation($requete->input('localisation'))
             ->latest()
             ->paginate(12)
@@ -27,7 +31,13 @@ class AnnuaireController extends Controller
         return view('annuaire.index', [
             'competences' => $competences,
             'categories' => $categories,
-            'filtres' => $requete->only(['q', 'categorie_id', 'niveau', 'type', 'localisation']),
+            'filtres' => [
+                'q' => $requete->input('q'),
+                'categorie_id' => $categorieId,
+                'niveau' => $niveau,
+                'type' => $type,
+                'localisation' => $requete->input('localisation'),
+            ],
         ]);
     }
 
@@ -35,7 +45,7 @@ class AnnuaireController extends Controller
     {
         $competences = Competence::publiques()
             ->where('categorie_id', $categorie->id)
-            ->with(['utilisateur'])
+            ->with(['utilisateur.avisRecus'])
             ->latest()
             ->paginate(12);
 

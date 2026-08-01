@@ -94,7 +94,11 @@ class Utilisateur extends Authenticatable
 
     public function noteMoyenne(): ?float
     {
-        $moyenne = $this->avisRecus()->avg('note');
+        if ($this->relationLoaded('avisRecus')) {
+            $moyenne = $this->avisRecus->where('est_signale', false)->avg('note');
+        } else {
+            $moyenne = $this->avisRecus()->where('est_signale', false)->avg('note');
+        }
 
         return $moyenne === null ? null : round((float) $moyenne, 1);
     }

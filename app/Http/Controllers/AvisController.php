@@ -21,7 +21,10 @@ class AvisController extends Controller
             return redirect()->route('demandes.index')->withErrors(['message' => 'Vous avez déjà évalué cet échange.']);
         }
 
-        return view('avis.creer', ['demande' => $demande, 'cible' => $demande->interlocuteur(Auth::id())]);
+        return view('avis.creer', [
+            'demande' => $demande->load('competence'),
+            'cible' => $demande->interlocuteur(Auth::id()),
+        ]);
     }
 
     public function stocker(AvisRequete $requete): RedirectResponse
