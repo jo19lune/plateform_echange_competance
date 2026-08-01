@@ -54,7 +54,7 @@
                             @if ($demande->chatActif())
                                 <a href="{{ route('messages.afficher', $demande) }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700">Ouvrir la discussion</a>
                             @endif
-                            @if ($demande->statut === 'terminee' && ! $demande->avis()->where('auteur_id', auth()->id())->exists())
+                            @if ($demande->statut === 'terminee' && $demande->avis->where('auteur_id', auth()->id())->isEmpty())
                                 <a href="{{ route('avis.creer', $demande) }}" class="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-amber-400">Laisser une évaluation</a>
                             @endif
                         </div>
@@ -105,7 +105,7 @@
                                     <button type="submit" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-400">Marquer comme terminé</button>
                                 </form>
                             @endif
-                            @if ($demande->statut === 'terminee' && ! $demande->avis()->where('auteur_id', auth()->id())->exists())
+                            @if ($demande->statut === 'terminee' && $demande->avis->where('auteur_id', auth()->id())->isEmpty())
                                 <a href="{{ route('avis.creer', $demande) }}" class="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-amber-400">Laisser une évaluation</a>
                             @endif
                         </div>

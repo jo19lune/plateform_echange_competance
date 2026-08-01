@@ -92,6 +92,116 @@ class PlateformeTest extends TestCase
         $this->assertDatabaseMissing('competences', ['id' => $competence->id]);
     }
 
+    public function test_competence_avec_echange_en_cours_ne_peut_pas_etre_supprimee(): void
+    {
+        $proprietaire = $this->membre();
+        $demandeur = $this->autreMembre();
+        $categorie = Categorie::firstOrFail();
+
+        $competence = Competence::create([
+            'utilisateur_id' => $proprietaire->id,
+            'categorie_id' => $categorie->id,
+            'titre' => 'Piano',
+            'niveau' => 'avance',
+            'type' => 'offre',
+        ]);
+
+        DemandeEchange::create([
+            'emetteur_id' => $demandeur->id,
+            'recepteur_id' => $proprietaire->id,
+            'competence_id' => $competence->id,
+            'statut' => 'acceptee',
+            'message' => 'Bonjour, j\'aimerais apprendre le piano.',
+        ]);
+
+        $this->actingAs($proprietaire)
+            ->delete(route('competences.supprimer', $competence))
+            ->assertSessionHasErrors('competence');
+
+        $this->assertDatabaseHas('competences', ['id' => $competence->id]);
+    }
+
+    public function test_demande_echange_refusee_si_proprietaire_suspendu(): void
+    {
+        $proprietaire = $this->membre(['est_suspendu' => true]);
+        $demandeur = $this->autreMembre();
+        $categorie = Categorie::firstOrFail();
+
+        $competence = Competence::create([
+            'utilisateur_id' => $proprietaire->id,
+            'categorie_id' => $categorie->id,
+            'titre' => 'Espagnol',
+            'niveau' => 'intermediaire',
+            'type' => 'offre',
+        ]);
+
+        $this->actingAs($demandeur)
+            ->post(route('demandes.stocker'), [
+                'competence_id' => $competence->id,
+                'message' => 'Bonjour, je souhaite apprendre l\'espagnol.',
+            ])
+            ->assertSessionHasErrors('message');
+
+        $this->assertDatabaseMissing('demandes_echange', ['competence_id' => $competence->id]);
+    }
+
+    public function test_avis_suspendu_masque_du_profil_et_exclu_de_la_note(): void
+    {
+        $proprietaire = $this->membre();
+        $demandeur = $this->autreMembre();
+        $categorie = Categorie::firstOrFail();
+
+        $competence = Competence::create([
+            'utilisateur_id' => $proprietaire->id,
+            'categorie_id' => $categorie->id,
+            'titre' => 'Anglais',
+            'niveau' => 'expert',
+            'type' => 'offre',
+        ]);
+
+        $demande1 = DemandeEchange::create([
+            'emetteur_id' => $demandeur->id,
+            'recepteur_id' => $proprietaire->id,
+            'competence_id' => $competence->id,
+            'statut' => 'terminee',
+            'message' => 'Premier échange terminé.',
+        ]);
+
+        $demande2 = DemandeEchange::create([
+            'emetteur_id' => $demandeur->id,
+            'recepteur_id' => $proprietaire->id,
+            'competence_id' => $competence->id,
+            'statut' => 'terminee',
+            'message' => 'Second échange terminé.',
+        ]);
+
+        Avis::create([
+            'demande_echange_id' => $demande1->id,
+            'auteur_id' => $demandeur->id,
+            'cible_id' => $proprietaire->id,
+            'note' => 5,
+            'commentaire' => 'Excellent échange !',
+        ]);
+
+        Avis::create([
+            'demande_echange_id' => $demande2->id,
+            'auteur_id' => $demandeur->id,
+            'cible_id' => $proprietaire->id,
+            'note' => 1,
+            'commentaire' => 'Contenu litigieux',
+            'est_signale' => true,
+        ]);
+
+        // L'avis signalé est masqué du profil public…
+        $this->actingAs($demandeur)->get(route('profils.afficher', $proprietaire))
+            ->assertOk()
+            ->assertSee('Excellent échange !')
+            ->assertDontSee('Contenu litigieux');
+
+        // … et n'entre pas dans le calcul de la note moyenne.
+        $this->assertEquals(5.0, $proprietaire->fresh()->noteMoyenne());
+    }
+
     public function test_membre_ne_peut_pas_modifier_competence_d_autrui(): void
     {
         $proprietaire = $this->membre();

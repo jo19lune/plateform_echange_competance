@@ -67,6 +67,12 @@ class CompetenceController extends Controller
     {
         $this->authoriserProprietaire($competence);
 
+        if ($competence->demandesEchange()->whereIn('statut', ['en_attente', 'acceptee'])->exists()) {
+            return back()->withErrors([
+                'competence' => 'Impossible de supprimer cette compétence : un échange est en attente ou en cours. Clôturez d\'abord vos échanges.',
+            ]);
+        }
+
         $type = $competence->type;
         $competence->delete();
 

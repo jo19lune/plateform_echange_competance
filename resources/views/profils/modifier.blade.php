@@ -69,9 +69,15 @@
             </div>
         </div>
 
-        <button type="submit" class="w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500">
-            Enregistrer les modifications
-        </button>
+        <div class="flex flex-col gap-3 sm:flex-row">
+            <button type="submit" class="w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 sm:w-auto sm:px-8">
+                Enregistrer les modifications
+            </button>
+            <a href="{{ route('profils.afficher', $utilisateur) }}"
+               class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-center text-sm font-semibold text-slate-600 transition hover:border-slate-400 hover:text-slate-800 sm:w-auto sm:px-8">
+                Annuler
+            </a>
+        </div>
     </form>
 </div>
 @endsection

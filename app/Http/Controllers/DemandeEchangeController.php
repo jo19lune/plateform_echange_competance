@@ -14,10 +14,8 @@ class DemandeEchangeController extends Controller
 {
     public function index(): View
     {
-        $utilisateurId = Auth::id();
-
-        $demandesEnvoyees = Auth::user()->demandesEnvoyees()->with(['recepteur', 'competence.categorie'])->latest()->get();
-        $demandesRecues = Auth::user()->demandesRecues()->with(['emetteur', 'competence.categorie'])->latest()->get();
+        $demandesEnvoyees = Auth::user()->demandesEnvoyees()->with(['recepteur', 'competence.categorie', 'avis'])->latest()->get();
+        $demandesRecues = Auth::user()->demandesRecues()->with(['emetteur', 'competence.categorie', 'avis'])->latest()->get();
 
         return view('demandes.index', compact('demandesEnvoyees', 'demandesRecues'));
     }
@@ -25,10 +23,14 @@ class DemandeEchangeController extends Controller
     public function stocker(DemandeEchangeRequete $requete): RedirectResponse
     {
         $donnees = $requete->validated();
-        $competence = Competence::findOrFail($donnees['competence_id']);
+        $competence = Competence::with('utilisateur')->findOrFail($donnees['competence_id']);
 
         if ($competence->utilisateur_id === Auth::id()) {
             return back()->withErrors(['message' => 'Vous ne pouvez pas envoyer une demande concernant votre propre compétence.']);
+        }
+
+        if ($competence->utilisateur->est_suspendu) {
+            return back()->withErrors(['message' => 'Ce membre est temporairement indisponible : sa compétence n\'est plus accessible.']);
         }
 
         $dejaEnvoyee = DemandeEchange::where('emetteur_id', Auth::id())

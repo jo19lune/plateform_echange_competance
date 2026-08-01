@@ -13,13 +13,13 @@ class AccueilController extends Controller
         $categories = Categorie::withCount('competences')->orderBy('nom')->get();
         $dernieresOffres = Competence::publiques()
             ->where('type', 'offre')
-            ->with(['utilisateur', 'categorie'])
+            ->with(['utilisateur.avisRecus', 'categorie'])
             ->latest()
             ->take(6)
             ->get();
         $derniersBesoins = Competence::publiques()
             ->where('type', 'besoin')
-            ->with(['utilisateur', 'categorie'])
+            ->with(['utilisateur.avisRecus', 'categorie'])
             ->latest()
             ->take(6)
             ->get();

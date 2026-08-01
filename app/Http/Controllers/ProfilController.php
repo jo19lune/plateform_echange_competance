@@ -12,11 +12,20 @@ class ProfilController extends Controller
 {
     public function afficher(Utilisateur $utilisateur): View
     {
+        // Les avis signalés sont masqués au public tant que la modération n'a pas statué.
+        $avis = $utilisateur->avisRecus()
+            ->where('est_signale', false)
+            ->with('auteur')
+            ->latest()
+            ->get();
+
+        $utilisateur->setRelation('avisRecus', $avis);
+
         return view('profils.afficher', [
             'utilisateur' => $utilisateur,
             'offres' => $utilisateur->offres()->with('categorie')->latest()->get(),
             'besoins' => $utilisateur->besoins()->with('categorie')->latest()->get(),
-            'avis' => $utilisateur->avisRecus()->with('auteur')->latest()->get(),
+            'avis' => $avis,
             'noteMoyenne' => $utilisateur->noteMoyenne(),
         ]);
     }
