@@ -58,7 +58,10 @@
                                             @method('PUT')
                                             <input type="text" name="nom" value="{{ $categorie->nom }}" required maxlength="80" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none">
                                             <textarea name="description" rows="2" maxlength="500" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none">{{ $categorie->description }}</textarea>
-                                            <button type="submit" class="w-full rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-500">Enregistrer</button>
+                                            <div class="flex gap-2">
+                                                <button type="submit" class="flex-1 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-500">Enregistrer</button>
+                                                <button type="button" onclick="this.closest('details').removeAttribute('open')" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-600 hover:border-slate-400 hover:text-slate-800">Annuler</button>
+                                            </div>
                                         </form>
                                     </details>
                                     <form method="POST" action="{{ route('admin.categories.supprimer', $categorie) }}" onsubmit="return confirm('Supprimer la catégorie « {{ $categorie->nom }} » ?');">
